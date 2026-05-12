@@ -34,7 +34,11 @@ st.set_page_config(
 def get_engine():
     """Motor SQLAlchemy compartido (una sola conexión para toda la sesión)."""
     url = st.secrets["supabase"]["db_url"]
-    return create_engine(url, pool_pre_ping=True)
+    return create_engine(
+        url,
+        pool_pre_ping=True,
+        connect_args={"sslmode": "require"},
+    )
 
 
 def init_db():
