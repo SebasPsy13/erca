@@ -32,15 +32,14 @@ st.set_page_config(
 # ─────────────────────────────────────────────
 @st.cache_resource
 def get_engine():
-    """Motor SQLAlchemy compartido — usa pg8000 (puro Python, compatible con Python 3.14)."""
+    """Motor SQLAlchemy — usa psycopg3 (puro Python, compatible con Python 3.14)."""
     url = st.secrets["supabase"]["db_url"]
-    # pg8000 requiere el prefijo postgresql+pg8000://
-    url = url.replace("postgresql://", "postgresql+pg8000://", 1)
-    return create_engine(
-        url,
-        pool_pre_ping=True,
-        connect_args={"ssl_context": True},
-    )
+    # psycopg3 requiere el prefijo postgresql+psycopg://
+    url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+    # SSL requerido por Supabase
+    if "?" not in url:
+        url += "?sslmode=require"
+    return create_engine(url, pool_pre_ping=True)
 
 
 def init_db():
